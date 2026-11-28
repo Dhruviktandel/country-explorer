@@ -1,1 +1,27 @@
 ﻿@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Brand Yellow & Subtle Dark Yellow Hover */
+  --color-accent: #facc15;
+  --color-accent-hover: #eab308;
+
+  /* Error Red */
+  --color-danger: #dc2626;
+  --color-danger-dark: #f87171;
+
+  /* Light Theme Surfaces & Text */
+  --color-bg-light: #f8fafc;
+  --color-card-light: #ffffff;
+  --color-text-light: #0f172a;
+  --color-muted-light: #475569;
+  --color-border-light: #e2e8f0;
+
+  /* Dark Theme Surfaces & Text */
+  --color-bg-dark: #0f172a;
+  --color-card-dark: #1e293b;
+  --color-text-dark: #f8fafc;
+  --color-muted-dark: #94a3b8;
+  --color-border-dark: #334155;
+}
