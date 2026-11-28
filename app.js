@@ -3,6 +3,9 @@ const API_URL =
 
 const ITEMS_PER_PAGE = 20;
 
+// For Theme
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+
 const countriesGrid = document.getElementById("countriesGrid");
 const loadingText = document.getElementById("loadingText");
 const errorText = document.getElementById("errorText");
@@ -193,5 +196,18 @@ loadMoreBtn.addEventListener("click", () => {
   visibleCount += ITEMS_PER_PAGE;
   updatePaginatedView();
 });
+
+function updateThemeButtonLabel() {
+  const isDark = document.documentElement.classList.contains("dark");
+  themeToggleBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+}
+
+themeToggleBtn.addEventListener("click", () => {
+  const isDark = document.documentElement.classList.toggle("dark");
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+  updateThemeButtonLabel();
+});
+
+updateThemeButtonLabel();
 
 fetchCountries();
