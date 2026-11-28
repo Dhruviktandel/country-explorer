@@ -12,13 +12,8 @@ async function fetchCountries() {
   countriesGrid.innerHTML = "";
 
   try {
-    const response = await fetch(API_URL);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-
-    const data = await response.json();
+    const response = await axios.get(API_URL);
+    const data = response.data;
 
     // Sort alphabetically by country name
     const sortedCountries = data.sort((a, b) =>
