@@ -1,14 +1,30 @@
 const API_URL =
   "https://countries.dev/countries?fields=name,alpha2Code,capital,population,region,languages,flags";
 
+const ITEMS_PER_PAGE = 20;
+
 const countriesGrid = document.getElementById("countriesGrid");
 const loadingText = document.getElementById("loadingText");
 const errorText = document.getElementById("errorText");
+const emptyStateText = document.getElementById("emptyStateText");
 const countryCount = document.getElementById("countryCount");
+const searchForm = document.getElementById("searchForm");
+const searchInput = document.getElementById("searchInput");
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+const regionFilter = document.getElementById("regionFilter");
+const loadMoreContainer = document.getElementById("loadMoreContainer");
+const paginationInfo = document.getElementById("paginationInfo");
+const loadMoreBtn = document.getElementById("loadMoreBtn");
+
+let allCountries = [];
+let filteredCountries = [];
+let visibleCount = ITEMS_PER_PAGE;
 
 async function fetchCountries() {
   loadingText.classList.remove("hidden");
   errorText.classList.add("hidden");
+  emptyStateText.classList.add("hidden");
+  loadMoreContainer.classList.add("hidden");
   countriesGrid.innerHTML = "";
 
   try {
@@ -16,18 +32,67 @@ async function fetchCountries() {
     const data = response.data;
 
     // Sort alphabetically by country name
-    const sortedCountries = data.sort((a, b) =>
+    allCountries = data.sort((a, b) =>
       (a.name || "").localeCompare(b.name || ""),
     );
 
     loadingText.classList.add("hidden");
-    countryCount.textContent = `${sortedCountries.length} Countries`;
-    renderCountries(sortedCountries);
+    applyFilters();
   } catch (error) {
     loadingText.classList.add("hidden");
     countryCount.textContent = "0 Countries";
     errorText.classList.remove("hidden");
     console.error("Error fetching countries:", error);
+  }
+}
+
+function applyFilters() {
+  const query = searchInput.value.trim().toLowerCase();
+  const selectedRegion = regionFilter.value;
+
+  // Show or hide clear button
+  clearSearchBtn.classList.toggle("hidden", query.length === 0);
+
+  filteredCountries = allCountries.filter((country) => {
+    const name = (country.name || "").toLowerCase();
+    const capital = (country.capital || "").toLowerCase();
+    const region = country.region || "";
+
+    const matchesSearch = name.includes(query) || capital.includes(query);
+    const matchesRegion = selectedRegion === "all" || region === selectedRegion;
+
+    return matchesSearch && matchesRegion;
+  });
+
+  // Reset pagination back to first 20 whenever search/filter changes
+  visibleCount = ITEMS_PER_PAGE;
+
+  countryCount.textContent = `${filteredCountries.length} ${
+    filteredCountries.length === 1 ? "Country" : "Countries"
+  }`;
+
+  if (filteredCountries.length === 0 && allCountries.length > 0) {
+    emptyStateText.classList.remove("hidden");
+    loadMoreContainer.classList.add("hidden");
+    countriesGrid.innerHTML = "";
+  } else {
+    emptyStateText.classList.add("hidden");
+    updatePaginatedView();
+  }
+}
+
+function updatePaginatedView() {
+  const countriesToShow = filteredCountries.slice(0, visibleCount);
+  renderCountries(countriesToShow);
+
+  const total = filteredCountries.length;
+  const shown = countriesToShow.length;
+
+  if (shown < total) {
+    loadMoreContainer.classList.remove("hidden");
+    paginationInfo.textContent = `Showing ${shown} of ${total} countries`;
+  } else {
+    loadMoreContainer.classList.add("hidden");
   }
 }
 
@@ -100,5 +165,33 @@ function renderCountries(countries) {
     })
     .join("");
 }
+
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  applyFilters();
+});
+
+searchInput.addEventListener("input", () => {
+  clearSearchBtn.classList.toggle(
+    "hidden",
+    searchInput.value.trim().length === 0,
+  );
+  if (searchInput.value.trim() === "") {
+    applyFilters();
+  }
+});
+
+clearSearchBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  applyFilters();
+  searchInput.focus();
+});
+
+regionFilter.addEventListener("change", applyFilters);
+
+loadMoreBtn.addEventListener("click", () => {
+  visibleCount += ITEMS_PER_PAGE;
+  updatePaginatedView();
+});
 
 fetchCountries();
