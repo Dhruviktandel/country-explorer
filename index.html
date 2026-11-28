@@ -3,10 +3,61 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Country Explorer</title>
     <link href="./src/output.css" rel="stylesheet" />
+    <link href="./style.css" rel="stylesheet" />
   </head>
-  <body>
+  <body
+    class="bg-bg-light text-text-light dark:bg-bg-dark dark:text-text-dark min-h-screen transition-colors duration-200"
+  >
+    <!-- Header -->
+    <header
+      class="bg-card-light dark:bg-card-dark border-b border-border-light dark:border-border-dark sticky top-0 z-10"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-accent inline-block"></span>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight">
+            Country Explorer
+          </h1>
+        </div>
+
+        <span
+          id="countryCount"
+          class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-accent hover:bg-accent-hover text-slate-900 transition-colors"
+        >
+          Loading...
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Text-Only Loading State -->
+      <p
+        id="loadingText"
+        class="text-center text-base sm:text-lg font-semibold text-muted-light dark:text-muted-dark py-16"
+      >
+        Loading countries, please wait...
+      </p>
+
+      <!-- Error State -->
+      <p
+        id="errorText"
+        class="hidden text-center text-base font-semibold text-danger dark:text-danger-dark py-16"
+      >
+        Failed to load countries. Please check your connection and refresh.
+      </p>
+
+      <!-- Responsive Grid -->
+      <section
+        id="countriesGrid"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+      ></section>
+    </main>
+
     <script src="./app.js"></script>
   </body>
 </html>
